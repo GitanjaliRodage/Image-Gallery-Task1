@@ -1,0 +1,265 @@
+<!--
+Single-file Image Gallery: image-gallery.html
+Features:
+- Responsive CSS grid
+- Hover effects + smooth transitions
+- Lightbox modal with next/prev/close and keyboard support
+- Next/Prev buttons
+- Simple category filters (buttons)
+
+Replace `images/photo1.jpg` etc with your own image paths or URLs.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Task 1: Image Gallery</title>
+  <style>
+    :root{
+      --gap: 12px;
+      --card-bg: #fff;
+      --accent: #0077ff;
+      --max-width: 1100px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial; margin:18px; background:#f6f8fb;color:#111}
+    .container{max-width:var(--max-width);margin:0 auto}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    h1{font-size:20px;margin:0}
+
+    /* Filters */
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filters button{background:transparent;border:1px solid #ddd;padding:6px 10px;border-radius:8px;cursor:pointer;transition:all .18s}
+    .filters button.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+
+    /* Gallery grid */
+    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+    .card{background:var(--card-bg);border-radius:10px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 6px 18px rgba(17,24,39,.06);transition:transform .25s ease, box-shadow .25s ease}
+    .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 32px rgba(17,24,39,.12)}
+    .thumb{width:100%;height:170px;object-fit:cover;display:block;transition:transform .4s ease, opacity .25s}
+    .caption{padding:8px 10px;font-size:13px;color:#333}
+
+    /* Responsive */
+    @media (max-width:1000px){.gallery{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:700px){.gallery{grid-template-columns:repeat(2,1fr)}.thumb{height:140px}}
+    @media (max-width:420px){.gallery{grid-template-columns:repeat(1,1fr)}.thumb{height:220px}}
+
+    /* Lightbox modal */
+    .lightbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.6);z-index:999}
+    .lightbox.open{display:flex}
+    .lightbox-inner{max-width:92vw;max-height:90vh;background:transparent;border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center}
+    .lightbox img{max-width:100%;max-height:86vh;border-radius:8px;box-shadow:0 18px 50px rgba(2,6,23,.6);transition:transform .25s ease,opacity .2s}
+    .lb-caption{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;font-size:13px}
+
+    /* Controls */
+    .btn{position:absolute;border:0;background:rgba(255,255,255,.95);padding:8px 10px;border-radius:8px;cursor:pointer;box-shadow:0 6px 20px rgba(2,6,23,.18)}
+    .btn:active{transform:translateY(1px)}
+    .prev{left:8px}
+    .next{right:8px}
+    .close{top:8px;right:8px;padding:6px;border-radius:999px}
+
+    /* Hidden helper */
+    .hidden{display:none !important}
+
+    /* Small helper for accessibility focus */
+    button:focus{outline:3px solid rgba(0,119,255,.18)}
+
+    /* Smooth fade for show/hide */
+    .fade-in{animation:fadeIn .22s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TASK 1: Image Gallery</h1>
+      <div class="filters" role="toolbar" aria-label="Image categories">
+        <button class="filter active" data-cat="all">All</button>
+        <button class="filter" data-cat="nature">Nature</button>
+        <button class="filter" data-cat="city">City</button>
+        <button class="filter" data-cat="people">People</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="gallery" id="gallery">
+
+        <!-- Replace image src with your images. Add data-cat for filtering. -->
+        <figure class="card fade-in" data-cat="nature">
+          <img class="thumb" src="images/photo1.jpg" alt="Forest trail" data-caption="Forest trail - nature"/>
+          <figcaption class="caption">Forest trail</figcaption>
+        </figure>
+
+        <figure class="card fade-in" data-cat="city">
+          <img class="thumb" src="images/photo2.jpg" alt="City skyline" data-caption="City skyline at dusk - city"/>
+          <figcaption class="caption">City skyline</figcaption>
+        </figure>
+
+        <figure class="card fade-in" data-cat="people">
+          <img class="thumb" src="images/photo3.jpg" alt="Smiling person" data-caption="Smiling person - people"/>
+          <figcaption class="caption">Portrait</figcaption>
+        </figure>
+
+        <figure class="card fade-in" data-cat="nature">
+          <img class="thumb" src="images/photo4.jpg" alt="Mountain range" data-caption="Mountain range - nature"/>
+          <figcaption class="caption">Mountains</figcaption>
+        </figure>
+
+        <figure class="card fade-in" data-cat="city">
+          <img class="thumb" src="images/photo5.jpg" alt="Street at night" data-caption="Street at night - city"/>
+          <figcaption class="caption">Night street</figcaption>
+        </figure>
+
+        <figure class="card fade-in" data-cat="people">
+          <img class="thumb" src="images/photo6.jpg" alt="Group of friends" data-caption="Friends hanging out - people"/>
+          <figcaption class="caption">Friends</figcaption>
+        </figure>
+
+        <!-- add more cards as needed -->
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-inner">
+      <button class="btn prev" id="prevBtn" aria-label="Previous image">◀</button>
+      <img id="lbImage" src="" alt=""/>
+      <div class="lb-caption" id="lbCaption"></div>
+      <button class="btn next" id="nextBtn" aria-label="Next image">▶</button>
+      <button class="btn close" id="closeBtn" aria-label="Close viewer">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Basic DOM hooks ---
+    const gallery = document.getElementById('gallery');
+    const cards = Array.from(gallery.querySelectorAll('.card'));
+    const thumbs = cards.map(c=>c.querySelector('.thumb'));
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImage = document.getElementById('lbImage');
+    const lbCaption = document.getElementById('lbCaption');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    let currentIndex = -1; // which visible item is open
+
+    // Build a list of currently visible thumbnails (updates after filter)
+    function visibleThumbs(){
+      return Array.from(gallery.querySelectorAll('.card:not(.hidden) .thumb'));
+    }
+
+    // Open lightbox for clicked thumbnail
+    thumbs.forEach((img, i) => {
+      img.addEventListener('click', ()=>{
+        openLightbox(i);
+      });
+    });
+
+    // Open function: find the index in the visiblethumbs list
+    function openLightbox(originalIndex){
+      // If some items are filtered, recalculate index among visible
+      const v = visibleThumbs();
+      const target = thumbs[originalIndex];
+      const idx = v.indexOf(target);
+      if(idx === -1){
+        // clicked item currently filtered out (shouldn't happen normally)
+        return;
+      }
+      currentIndex = idx;
+      showLightboxItem();
+    }
+
+    function showLightboxItem(){
+      const v = visibleThumbs();
+      if(v.length === 0) return;
+      const img = v[(currentIndex + v.length) % v.length];
+      const src = img.src;
+      lbImage.src = src;
+      lbImage.alt = img.alt || '';
+      lbCaption.textContent = img.dataset.caption || img.alt || '';
+      lightbox.classList.add('open');
+      // focus for keyboard
+      closeBtn.focus();
+    }
+
+    function closeLightbox(){
+      lightbox.classList.remove('open');
+      lbImage.src = '';
+      currentIndex = -1;
+    }
+
+    function next(){
+      const v = visibleThumbs();
+      if(v.length === 0) return;
+      currentIndex = (currentIndex + 1) % v.length;
+      showLightboxItem();
+    }
+    function prev(){
+      const v = visibleThumbs();
+      if(v.length === 0) return;
+      currentIndex = (currentIndex - 1 + v.length) % v.length;
+      showLightboxItem();
+    }
+
+    // Controls
+    nextBtn.addEventListener('click', next);
+    prevBtn.addEventListener('click', prev);
+    closeBtn.addEventListener('click', closeLightbox);
+
+    // Close when clicking outside the image
+    lightbox.addEventListener('click', (e)=>{
+      if(e.target === lightbox) closeLightbox();
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', (e)=>{
+      if(!lightbox.classList.contains('open')) return;
+      if(e.key === 'ArrowRight') next();
+      if(e.key === 'ArrowLeft') prev();
+      if(e.key === 'Escape') closeLightbox();
+    });
+
+    // --- Filtering ---
+    const filterBtns = Array.from(document.querySelectorAll('.filter'));
+    filterBtns.forEach(btn => btn.addEventListener('click', ()=>{
+      filterBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      applyFilter(cat);
+    }));
+
+    function applyFilter(cat){
+      cards.forEach(card =>{
+        const c = card.dataset.cat || 'uncategorized';
+        if(cat === 'all' || c === cat){
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      // if lightbox is open and the current item got filtered out, close it
+      if(lightbox.classList.contains('open')){
+        const v = visibleThumbs();
+        if(v.length === 0 || currentIndex >= v.length) closeLightbox();
+        else showLightboxItem();
+      }
+    }
+
+    // Accessibility: allow tabbing into images
+    thumbs.forEach(t=>{t.tabIndex = 0; t.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') t.click(); })});
+
+    // BONUS: simple CSS-based filter example (grayscale toggle)
+    // You can add more advanced filters via CSS classes or canvas processing.
+    // Example: add a small toggle to apply grayscale on hover or via a button.
+
+  </script>
+</body>
+</html>
